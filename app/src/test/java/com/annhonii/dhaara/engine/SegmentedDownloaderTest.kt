@@ -35,7 +35,7 @@ private class FakeServer(@Volatile var data: ByteArray) : AutoCloseable {
         }
     }
 
-    private fun serve(client: Socket) = client.use {
+    private fun serve(client: Socket): Unit = client.use {
         val reader = it.getInputStream().bufferedReader()
         val path = reader.readLine()?.split(" ")?.get(1) ?: return
         var range: String? = null
