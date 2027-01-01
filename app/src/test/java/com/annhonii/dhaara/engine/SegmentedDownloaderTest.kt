@@ -103,21 +103,21 @@ class SegmentedDownloaderTest {
         assertFalse(file.exists())
     }
 
-    @Test fun downloadsExactBytes() = FakeServer(data).use { server ->
+    @Test fun downloadsExactBytes(): Unit = FakeServer(data).use { server ->
         val file = target()
         downloader(server, file).download()
         assertArrayEquals(data, file.readBytes())
         assertFalse(File(file.path + ".state").exists())
     }
 
-    @Test fun survivesDroppedConnections() = FakeServer(data).use { server ->
+    @Test fun survivesDroppedConnections(): Unit = FakeServer(data).use { server ->
         server.cutAfter = 50_000
         val file = target()
         downloader(server, file).download()
         assertArrayEquals(data, file.readBytes())
     }
 
-    @Test fun resumesWithoutStartingOver() = FakeServer(data).use { server ->
+    @Test fun resumesWithoutStartingOver(): Unit = FakeServer(data).use { server ->
         val file = target()
         pauseHalfway(server, file)
         server.served.set(0)
@@ -126,7 +126,7 @@ class SegmentedDownloaderTest {
         assertTrue("re-downloaded ${server.served.get()}", server.served.get() < data.size * 3L / 4)
     }
 
-    @Test fun renewsExpiredLink() = FakeServer(data).use { server ->
+    @Test fun renewsExpiredLink(): Unit = FakeServer(data).use { server ->
         val file = target()
         pauseHalfway(server, file)
         server.validPath = "/b"
@@ -134,7 +134,7 @@ class SegmentedDownloaderTest {
         assertArrayEquals(data, file.readBytes())
     }
 
-    @Test fun keepsPartialFileWhenSourceChanges() = FakeServer(data).use { server ->
+    @Test fun keepsPartialFileWhenSourceChanges(): Unit = FakeServer(data).use { server ->
         val file = target()
         pauseHalfway(server, file)
         val part = File(file.path + ".part")
@@ -148,7 +148,7 @@ class SegmentedDownloaderTest {
         assertArrayEquals(before, part.readBytes())
     }
 
-    @Test fun keepsPartialFileWhenRangesStopWorking() = FakeServer(data).use { server ->
+    @Test fun keepsPartialFileWhenRangesStopWorking(): Unit = FakeServer(data).use { server ->
         val file = target()
         pauseHalfway(server, file)
         val part = File(file.path + ".part")
@@ -162,7 +162,7 @@ class SegmentedDownloaderTest {
         assertArrayEquals(before, part.readBytes())
     }
 
-    @Test fun handlesServerWithoutRanges() = FakeServer(data).use { server ->
+    @Test fun handlesServerWithoutRanges(): Unit = FakeServer(data).use { server ->
         server.ranges = false
         val file = target()
         downloader(server, file).download()
